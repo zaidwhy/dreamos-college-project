@@ -5,180 +5,119 @@
 
 # DreamOS
 
-Final year B.Tech project (Dept. of Information Technology, IICT, MGM University).
-Team: Zaid Ali Syed (2305139), Om Vyas (2305170), Krushna Kadam (2305165).
+Finding a file by meaning is only worth building if it beats searching for words. On a 36-query
+labelled set over a 37-file vault, DreamOS ranks the right file first for 34 queries (94%),
+BM25 keyword search for 20 (56%) and filename search for 12 (33%). On the 10 queries that share
+no word with the file they want, keyword and filename search score 0 and DreamOS scores 8. It
+runs on a local FastAPI backend and local Ollama models, and indexes a sandboxed demo vault
+instead of a real folder.
 
-> Current operating systems organize files by folders. DreamOS organizes information by
-> meaning - users describe what they need, and the system understands intent to retrieve it.
+Final year B.Tech project, Dept. of Information Technology, IICT, MGM University. Team: Zaid Ali
+Syed (2305139), Om Vyas (2305170), Krushna Kadam (2305165). The proposal's idea: operating
+systems organize files by folders; DreamOS organizes information by meaning, so you describe what
+you need and it works out the intent.
 
-An AI-native desktop shell that replaces folders and filenames with semantic,
-natural-language file understanding: a local FastAPI backend indexes a folder into a vector
-store + knowledge base, and a Tauri + React desktop app lets you search and organize it by
-describing what you want instead of remembering exact names or paths.
+It is for someone with a messy folder of mixed documents who remembers what a file was about, not
+what it was called. You need Windows, Python 3.12, Node, and [Ollama](https://ollama.com) with
+`nomic-embed-text` and `llama3.2`.
 
-## Status
+```
+run-dreamos.bat          # one click: starts Ollama and the backend, indexes the vault, opens the app
+```
 
-All six modules from the project proposal are built, tested, and packaged:
+Or by hand:
 
-- **Natural Language Interface** - a chat-style input that classifies intent (search, open,
-  related, workspace, organize) and routes to the right module (`backend/app/nl_interface.py`).
-  "Open" intents (e.g. "open my resume") resolve to the best-matching file and launch it in its
-  default OS application via Tauri's opener plugin, scoped to `$HOME/**` in
-  `frontend/src-tauri/capabilities/default.json`.
-- **Semantic Search Engine** - natural-language queries over the vault via embeddings +
-  ChromaDB, with a tuned similarity threshold (`backend/app/search.py`)
-- **AI File Organizer** - LLM-generated summary/tags/category per file, with a reversible
-  apply/revert move into semantic folders (`backend/app/organizer.py`)
-- **Knowledge Graph** - typed, weighted relationships between files: similar content
-  (mean-centered embedding similarity), direct references (one file names another), and shared
-  AI tags. Clusters come from average-linkage merging. Shown as an interactive graph in the app
-  (`backend/app/knowledge_graph.py`)
-- **Context Memory Engine** - conversation turns persisted per session, so follow-ups such as
-  "open it", "open the second one" or "what's related to that" resolve against what was just
-  shown. Also records which files you open, which breaks near-ties later
-  (`backend/app/context_memory.py`)
-- **Intelligent Workspace Manager** - proactive, explainable recommendations (related groups,
-  frequently used files, duplicates, unorganized files, stale files) and named workspaces that
-  open all their files in one click (`backend/app/workspace.py`)
+```
+cd backend && ./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8420
+curl -X POST http://localhost:8420/index          # index the demo vault (first run)
+cd frontend && npm run tauri dev                  # the desktop app
+```
+
+Then type "find my resume", "organize my unsorted files", or "find my invoices" followed by
+"open the second one". Installer build and demo-vault regeneration are in
+[`docs/BUILD.md`](docs/BUILD.md).
+
+![Chat tab](docs/screenshots/ui-chat.png)
+![Knowledge graph tab](docs/screenshots/ui-knowledge-graph.png)
+![Workspaces tab](docs/screenshots/ui-workspaces.png)
+
+## What it does
+
+| Module | Behaviour | Code |
+|---|---|---|
+| Natural Language Interface | classifies intent (search, open, related, workspace, organize) and routes; "open" launches the best match in its default app via Tauri's opener, scoped to `$HOME/**` | `nl_interface.py`, `frontend/src-tauri/capabilities/default.json` |
+| Semantic Search | embeddings in ChromaDB; returns files near the best hit rather than above one fixed score, plus a small keyword boost; weak matches are marked "low confidence" and `open` will not launch them | `search.py` |
+| AI File Organizer | LLM summary, tags and category per file; reversible apply/revert into semantic folders | `organizer.py` |
+| Knowledge Graph | typed, weighted edges: similar content (mean-centered embedding similarity), direct references, shared AI tags; clusters by average-linkage merging | `knowledge_graph.py` |
+| Context Memory | conversation turns per session so "open it" or "the second one" resolve against what was just shown; records opens, which break near-ties | `context_memory.py` |
+| Workspace Manager | rule-based, explainable recommendations (related groups, frequently used, duplicates, unorganized, stale) and named workspaces that open all their files at once | `workspace.py` |
+| Privacy audit | reads live config and lists each network endpoint and whether it is loopback; it does not inspect traffic | `privacy.py`, `GET /privacy/audit` |
+
+## Measured
+
+| What | Result | Source, date |
+|---|---|---|
+| Hit@1, 36 queries, 37 files | DreamOS 0.944, embedding only 0.917, keyword (BM25) 0.556, filename 0.333 | `docs/benchmarks/retrieval_comparison.json`, committed 2026-10-15 |
+| Queries sharing no word with the target (10) | Hit@1: DreamOS 0.8, embedding only 0.9, keyword 0, filename 0 | same file |
+| DreamOS against BM25, paired | wins 14 queries, loses 0, exact McNemar p = 1.2e-4 | `docs/benchmarks/retrieval_uncertainty.json`, 2026-10-21 |
+| DreamOS against embedding only | wins 2, loses 1, p = 1.0: not distinguishable | same file |
+| Opening a file | guarded open (threshold 0.55, ambiguity margin 0.05) opened 29, all correct; opening the top hit blindly opened 36, 2 wrong | `retrieval_comparison.json` |
+| Scale, synthetic vaults of 500 / 2,000 / 5,000 files | graph rebuild 0.37 / 1.26 / 3.21 s; search p50 34.5 / 106.5 / 204.7 ms; indexing 5,000 files 276 s | `docs/benchmarks/scale_results.json`, 2026-10-13 |
+
+The queries were written while reading the vault and the parameters were tuned on the same
+vault, so the comparison is in-sample. The embedding-only baseline is as good as DreamOS within
+noise; what DreamOS adds over it is the guarded open, the graph, memory and workspaces, not a
+measured retrieval gain. Scale precision on synthetic data is a topic-separation check, not a
+claim about real documents.
 
 ## Architecture
 
-```
-demo-vault/          sandboxed sample data (messy, unorganized - see CLAUDE.md)
-backend/              FastAPI service
-  app/
-    config.py         settings (paths, model names, similarity threshold)
-    ollama_client.py   embeddings + JSON generation via local Ollama
-    db.py              SQLite schema + connection helper
-    extractors.py       text extraction + chunking
-    indexer.py          walks the vault, embeds, upserts into Chroma + SQLite
-    vectorstore.py       ChromaDB persistent client wrapper
-    search.py            semantic search with similarity threshold + top-k dedupe
-    organizer.py          AI categorization + reversible apply/revert
-    knowledge_graph.py    file relationships (edges keyed by file id) + clustering
-    context_memory.py     session memory, follow-up resolution, usage tracking
-    workspace.py          recommendations + named workspaces
-    nl_interface.py       intent classification + routing
-    main.py               FastAPI routes
-  tests/               offline pytest suite (mocked embeddings/LLM, no Ollama needed)
-frontend/             Tauri + React desktop shell
-  src/
-    api.ts             typed fetch client for the backend (+ persisted session id)
-    App.tsx            tabbed shell: Chat, Knowledge graph, Workspaces
-    components/        Results (search/organize/workspace cards), GraphView (d3-force SVG),
-                       WorkspacePanel, WorkspaceCards
-    openFile.ts        opens files via the Tauri opener and reports usage
-  src-tauri/           Rust/Tauri shell
-```
+A Tauri + React desktop shell talks to a local FastAPI service. The service extracts and chunks
+text, embeds it through Ollama, and keeps vectors in ChromaDB and metadata in SQLite. Every
+derived table (edges, turns, usage, workspace membership) is keyed on `files.id`, not path, so
+the organizer can move files without resyncing anything. Recommendations are rule-based on
+purpose: reproducible and explainable, with no extra LLM calls.
 
-## Running it
-
-**One-click:** double-click `run-dreamos.bat` (or run `run-dreamos.ps1` in PowerShell). It
-starts Ollama if it's not already running, pulls `nomic-embed-text`/`llama3.2` if missing,
-starts the backend if it's not already running, indexes the vault, launches the app (the
-built release exe if present, otherwise falls back to `npm run tauri dev`), and waits for
-the window to close. On exit it stops only what it started - Ollama is left running if it
-was already up, since other local projects share the same instance.
-
-Manual steps, if you'd rather run each piece yourself:
-
-**1. Start Ollama** (desktop app or `ollama serve`) with `nomic-embed-text` and `llama3.2`
-pulled.
-
-**2. Start the backend:**
-
-```
-cd backend
-./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8420
-```
-
-**3. Index the demo vault** (first run, or after regenerating it):
-
-```
-curl -X POST http://localhost:8420/index
-```
-
-**4. Start the desktop app:**
-
-```
-cd frontend
-npm run tauri dev
-```
-
-Type a request like "find my resume" or "organize my unsorted files" into the DreamOS
-window. Follow-ups work too: "find my invoices", then "open the second one". Other things
-to try: "what's related to my resume", "suggest some workspaces". The Knowledge graph and
-Workspaces tabs show the same data visually.
-
-## Building an installer
-
-```
-cd frontend
-npm run tauri build
-```
-
-Produces both a Windows installer at
-`frontend/src-tauri/target/release/bundle/msi/DreamOS_0.1.0_x64_en-US.msi` and
-`frontend/src-tauri/target/release/bundle/nsis/DreamOS_0.1.0_x64-setup.exe`. Either installs
-DreamOS as a standalone desktop app with a Start Menu entry - the backend (Ollama + the
-FastAPI service) still needs to be running separately, the installer only packages the
-Tauri/React shell. Build artifacts are gitignored (`target/`), not committed - rebuild
-locally with the command above whenever you need a fresh installer.
+| Layer | Files |
+|---|---|
+| Indexing | `extractors.py`, `indexer.py`, `ollama_client.py`, `vectorstore.py`, `db.py` |
+| Retrieval and routing | `search.py`, `nl_interface.py`, `context_memory.py` |
+| Structure | `organizer.py`, `knowledge_graph.py`, `workspace.py` |
+| Service | `main.py`, `config.py`, `privacy.py` (all in `backend/app/`) |
+| Desktop | `frontend/src/` (Chat, Knowledge graph, Workspaces tabs; d3-force graph), `frontend/src-tauri/` |
+| Data | `demo-vault/` (messy on purpose), `backend/scripts/` (vault generator, evals, scale bench) |
 
 ## Tests
 
-```
-cd backend
-./.venv/Scripts/python.exe -m pytest -v
-```
+`cd backend && ./.venv/Scripts/python.exe -m pytest -q`: 123 passed (run 2026-11-13, Windows 11,
+Python 3.12). Fully offline: embeddings and LLM calls are mocked in `tests/conftest.py`, so no
+Ollama is needed. CI runs `pytest backend/tests -q` on every push.
 
-110 tests, fully offline - embeddings and LLM calls are mocked via fixtures in
-`tests/conftest.py`, so no Ollama instance is required to run them. They run on every push
-in CI (`.github/workflows/ci.yml`).
+## Status
 
-## Regenerating the demo vault
+All six proposed modules are built and tested, and the Windows installer builds. The paper
+and report documents live in `docs/` (`DreamOS-Project-Monitoring-I.docx`, diagram sources in
+`docs/diagrams/`). Not verified: the rebuilt release exe was never launched after the
+2026-10-13 build (`HANDOFF.md`).
 
-```
-python backend/scripts/generate_demo_vault.py --reset
-```
+## Limits
 
-See `CLAUDE.md` for scope decisions, the embedding-similarity tuning note, and why the vault
-is sandboxed rather than a real personal folder.
+- Intent routing uses a 3B local model. On 26 held-out phrasings it routed 23 correctly (88%, a
+  development-time measurement recorded in `HANDOFF.md` with no results file); borderline wording
+  such as "which files should I archive" can land on `organize` instead of `workspace`.
+- Short queries are best effort: in the committed 36-query run the misses were two vague
+  descriptive queries (for example "spending breakdown for the semester") whose top hit was
+  `quotes.txt`; an earlier 31-query tuning set (27 of 27 valid queries had a correct file
+  somewhere, 24 of 27 first, no results file kept) is superseded by the comparison above.
+- Graph clustering is conservative: some related files stay unlinked rather than risk grouping
+  unrelated ones.
+- The similarity step builds a dense matrix of all file pairs (about 200 MB at 5,000 files);
+  beyond roughly ten thousand files it would need an approximate nearest-neighbour index.
+- The installer packages only the desktop shell; Ollama and the backend must run separately.
+- Re-indexing prunes entries of files that no longer exist, and does nothing if the vault folder
+  itself is missing. `/health` reports whether Ollama is reachable and which models are missing.
 
-## Known limitations
-
-- **Intent routing** uses a 3B local model (`llama3.2`). Measured on phrasings the prompt was
-  never tuned on, it routes 23 of 26 messages correctly (88%); borderline wording such as "which
-  files should I archive" can land on `organize` instead of `workspace`.
-- **Search on very short queries is best-effort.** On a 31-query labelled set (`meeting`, `python`,
-  `invoice`, plus descriptive and off-topic ones) a correct file appears for 27 of 27 valid
-  queries and ranks first for 24 of 27 (13 of 14 on the held-out half). It works by returning files
-  near the best hit rather than above one fixed score, plus a small keyword boost (details in
-  `backend/app/search.py`). Weak matches are shown as "low confidence" and `open` will not launch
-  them. A one-word query can still rank a file that merely contains the word first (`meeting notes`
-  ranks `workout_log.txt`, which mentions a project meeting, above the real meeting notes), and
-  off-topic file-shaped queries return low-confidence guesses instead of nothing.
-- **Graph clustering** is deliberately conservative: some genuinely related files (e.g. the
-  personal notes) stay unlinked rather than risk grouping unrelated ones.
-- **Scale:** measured on synthetic vaults of 500, 2,000 and 5,000 files (`docs/benchmarks/`,
-  `backend/scripts/bench_scale.py`). A full graph rebuild takes 3.2 s at 5,000 files (it was 246 s at
-  2,000 files before the all-pairs steps were replaced; the edge set is identical). Embedding the
-  files dominates indexing: 276 s for 5,000 files. The similarity step still builds a dense
-  matrix of all file pairs (about 200 MB at 5,000 files), so collections beyond roughly ten
-  thousand files would need an approximate nearest-neighbour index. Precision on that synthetic data
-  is a topic-separation check, not a claim about real documents.
-- **Deleted files are pruned:** re-indexing removes the entries (vectors, edges, usage, workspace
-  membership) of files that no longer exist in the vault; it does nothing if the vault folder
-  itself is missing.
-- **Model preflight:** `/health` reports whether Ollama is reachable and which configured models
-  are not installed, and the app shows a banner with the `ollama pull` command.
-
-## Project Monitoring - I report
-
-`docs/DreamOS-Project-Monitoring-I.docx` is the department deliverable for the Project
-Monitoring - I checkpoint: literature review, requirement analysis, system design (architecture,
-DFDs, UML, ER diagram, wireframe), and current implementation status. Diagram sources are in
-`docs/diagrams/`.
+MIT licensed, see [`LICENSE`](LICENSE).
 
 ---
 
