@@ -111,7 +111,7 @@ def index_vault(vault_dir: Path | None = None) -> IndexResult:
 
                 index_one_file(conn, vault_dir, path, rel_path)
                 result.indexed.append(rel_path)
-            except (ExtractionError, OllamaError) as exc:
+            except (ExtractionError, OllamaError, OSError) as exc:
                 result.errors[rel_path] = str(exc)
 
         result.pruned = prune_missing(conn, vault_dir)
