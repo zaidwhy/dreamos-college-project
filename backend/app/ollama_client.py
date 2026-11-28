@@ -25,7 +25,8 @@ def model_status() -> dict:
         return {"reachable": False, "installed": [], "required": wanted, "missing": wanted}
 
     def has(model: str) -> bool:
-        return any(name == model or name.startswith(f"{model}:") for name in installed)
+        tagged_model = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+        return model in installed or tagged_model in installed
 
     return {"reachable": True, "installed": installed, "required": wanted,
             "missing": [m for m in wanted if not has(m)]}
