@@ -54,10 +54,10 @@ sources are in `docs/diagrams/`.
 
 ### Final report and presentation
 
-Start in the repository root. The report builder imports the Node package `docx`. The deck uses `pptxgenjs`, `react`, `react-dom`, `react-icons`, and `sharp`. These are document-building tools, separate from the desktop app. For an existing global installation, set `$env:NODE_PATH = (npm.cmd root -g)`. The original builders do not record their tool versions. The page-number script also requires Python with PyMuPDF (`import fitz`).
+Start in the repository root. The report builder imports the Node package `docx`. The deck uses `pptxgenjs`, `react`, `react-dom`, `react-icons`, and `sharp`. These are document-building tools, separate from the desktop app. For an existing global installation, set `$env:NODE_PATH = (npm.cmd root -g)`. The original builders do not record their tool versions. The page-number script uses `pypdf`, included in the backend requirements. Run it with the backend’s Python environment.
 
 1. Run `node docs/blackbook/build_blackbook.js` to generate the Word report. Close the report in Word before exporting.
-2. In an interactive Windows PowerShell session with desktop Word installed, run `.\docs\blackbook\export.ps1`. Run `python docs/blackbook/make_pages.py` to read the exported PDF captions into `pages.json`.
+2. In an interactive Windows PowerShell session with desktop Word installed, run `.\docs\blackbook\export.ps1`. Run `.\backend\.venv\Scripts\python.exe docs/blackbook/make_pages.py` to read the exported PDF captions into `pages.json`.
 3. If the page map changes, repeat the build and export. Run the export with `-Toc` to refresh the contents page and check the page map again. Compare captions, contents, and page numbers before distributing the report.
 4. Run `node docs/deck/build_deck_final.js`. Open the generated PowerPoint file and export all slides to PDF beside it. Compare every slide with its exported page.
 5. The saved retrieval and scale results are in [benchmarks](benchmarks/). For intent routing, the historical 23/26 run is recorded in [the handoff](../HANDOFF.md). A per-query result file for that run is unavailable.

@@ -30,3 +30,11 @@ Extra: IEEE paper `docs/paper/DreamOS-IEEE-Paper.pdf` (6 pages; anonymous copy f
 - Before fixes: graph rebuild 17 / 246 s at 500 / 2,000 files; 143 s at 5,000 after vectorising similarity only.
 - Intent routing: 88% (23 of 26) on held-out phrasings. 123 automated tests.
 - Honest limits: 36 queries written by the team; baselines are our reference implementations, not the commercial products; synthetic scale data; dense similarity matrix (about 200 MB at 5,000 files).
+
+## Review of the submitted copies, 28 November 2026
+
+The report PDF has 49 pages. Its list of figures on PDF page 8 omits the page number for Figure J.1. The caption appears on printed page 39 (PDF page 48). The corrected page map supplies this number on the next report build.
+
+The exported deck has 30 slides. Slide 16 makes a machine-wide privacy claim. The next deck build describes the configured model endpoint instead. Slide 26 now identifies the 23/26 intent result as a historical measurement. Slides 8–11 contain fine diagram labels; use the full-size diagrams in [the diagram folder](diagrams/) for close reading.
+
+For the figures on slides 21–24, the [scale results](benchmarks/scale_results.json) record 3.21 seconds to rebuild the graph and 204.7 milliseconds median search time at 5,000 synthetic files. The [retrieval comparison](benchmarks/retrieval_comparison.json) records first-place results for 34 of 36 queries for DreamOS, 20 for keyword search and 12 for filename search. The intent rehearsal has no saved per-query artifact. The submitted PDF and Office files preserve the versions reviewed.
