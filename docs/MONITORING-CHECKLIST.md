@@ -18,7 +18,7 @@ Extra: IEEE paper `docs/paper/DreamOS-IEEE-Paper.pdf` (6 pages; anonymous copy f
 ## Before 3 PM (10 minutes)
 
 1. Ollama running: `ollama list` shows `nomic-embed-text` and `llama3.2` (the app also shows a banner if not).
-2. `python backend/scripts/reset_demo_state.py` (clears rehearsal memory and workspaces).
+2. With the backend idle, follow the reset instructions in [the demo script](DEMO-SCRIPT.md#before-you-walk-in). A rehearsal that moved files also needs the disposable demo vault restored before indexing.
 3. `run-dreamos.bat` once to warm the models; ask one question and wait for the answer.
 4. `demo-extras/electricity_bill.txt` ready for the organiser step.
 5. Copy `monitoring-pack/` to a pen drive as a backup.

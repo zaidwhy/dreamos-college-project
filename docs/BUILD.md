@@ -1,5 +1,19 @@
 # Building and demo data
 
+## First run on Windows
+
+Use Windows PowerShell in the repository root. Install Python 3.12, Node.js 22.12 or later, Ollama, and the Windows Tauri build prerequisites (Rust with the MSVC toolchain, Visual Studio C++ Build Tools, the Windows SDK, and WebView2). Building or launching the development desktop shell requires those native tools.
+
+```powershell
+py -3.12 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd ci --prefix frontend
+ollama list
+.\run-dreamos.bat
+```
+
+The first launch needs network access for any missing models. In Chat, enter “find my resume”. Check that the result names a file in the demo vault. To verify backend setup separately, run `.\backend\.venv\Scripts\python.exe -m pytest backend/tests -q`.
+
 ## Installer
 
 ```
@@ -29,7 +43,7 @@ python backend/scripts/generate_demo_vault.py --reset
 ```
 
 Wipes and rewrites `demo-vault/` from the fixed dataset in that script, so the messy "before"
-state is reproducible for repeated demos. Then re-index: `curl -X POST http://localhost:8420/index`.
+state is reproducible for repeated demos. Then re-index with `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8420/index` in PowerShell.
 
 ## Documents
 
@@ -37,3 +51,13 @@ state is reproducible for repeated demos. Then re-index: `curl -X POST http://lo
 Monitoring - I checkpoint: literature review, requirement analysis, system design (architecture,
 DFDs, UML, ER diagram, wireframe) and implementation status as of that checkpoint. Diagram
 sources are in `docs/diagrams/`.
+
+### Final report and presentation
+
+Start in the repository root. The report builder imports the Node package `docx`. The deck uses `pptxgenjs`, `react`, `react-dom`, `react-icons`, and `sharp`. These are document-building tools, separate from the desktop app. For an existing global installation, set `$env:NODE_PATH = (npm.cmd root -g)`. The original builders do not record their tool versions. The page-number script also requires Python with PyMuPDF (`import fitz`).
+
+1. Run `node docs/blackbook/build_blackbook.js` to generate the Word report. Close the report in Word before exporting.
+2. In an interactive Windows PowerShell session with desktop Word installed, run `.\docs\blackbook\export.ps1`. Run `python docs/blackbook/make_pages.py` to read the exported PDF captions into `pages.json`.
+3. If the page map changes, repeat the build and export. Run the export with `-Toc` to refresh the contents page and check the page map again. Compare captions, contents, and page numbers before distributing the report.
+4. Run `node docs/deck/build_deck_final.js`. Open the generated PowerPoint file and export all slides to PDF beside it. Compare every slide with its exported page.
+5. The saved retrieval and scale results are in [benchmarks](benchmarks/). For intent routing, the historical 23/26 run is recorded in [the handoff](../HANDOFF.md). A per-query result file for that run is unavailable.

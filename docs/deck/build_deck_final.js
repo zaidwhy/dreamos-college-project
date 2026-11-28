@@ -1,7 +1,7 @@
 // Builds docs/deck/DreamOS-Final-Monitoring.pptx: an immersive, plain-language deck for the
 // final project monitoring (14 Oct 2026, internal and external examiners).
 // Run from the repo root:  NODE_PATH="$(npm root -g)" node docs/deck/build_deck_final.js
-// Numbers come from backend/data/bench/results.json, the same source as the blackbook report.
+// Numbers come from docs/benchmarks/, the same source as the blackbook report.
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const fs = require("fs");
