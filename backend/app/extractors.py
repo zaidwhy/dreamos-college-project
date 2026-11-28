@@ -15,14 +15,25 @@ def extract_text(path: Path) -> str:
 
     if ext == ".pdf":
         from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
 
-        reader = PdfReader(str(path))
-        return "\n".join(page.extract_text() or "" for page in reader.pages)
+        try:
+            reader = PdfReader(str(path))
+            return "\n".join(page.extract_text() or "" for page in reader.pages)
+        except PyPdfError as exc:
+            raise ExtractionError(f"Could not read PDF: {exc}") from exc
 
     if ext == ".docx":
-        import docx
+        from zipfile import BadZipFile
 
-        doc = docx.Document(str(path))
+        import docx
+        from docx.opc.exceptions import PackageNotFoundError
+        from lxml.etree import XMLSyntaxError
+
+        try:
+            doc = docx.Document(str(path))
+        except (BadZipFile, PackageNotFoundError, XMLSyntaxError, KeyError, ValueError) as exc:
+            raise ExtractionError(f"Could not read Word document: {exc}") from exc
         return "\n".join(p.text for p in doc.paragraphs)
 
     raise ExtractionError(f"Unsupported file type: {ext}")

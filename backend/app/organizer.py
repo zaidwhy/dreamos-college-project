@@ -1,4 +1,5 @@
-import shutil
+import os
+from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -110,6 +111,20 @@ def suggest_for_file(rel_path: str) -> OrganizeSuggestion:
     return suggestion
 
 
+def _move_without_overwrite(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        if os.name == "nt":
+            # Windows rename refuses an occupied destination atomically.
+            source.rename(destination)
+        else:
+            # A hard link reserves the destination without replacing another file.
+            os.link(source, destination)
+            source.unlink()
+    except FileExistsError as exc:
+        raise ValueError(f"A file already exists at {destination.name}. Choose another name and retry.") from exc
+
+
 def apply_organization(rel_path: str) -> str:
     """Moves the file into vault/<category>/<name>. Reversible via revert_organization,
     since original_path is preserved in the DB and never overwritten after the first move.
@@ -128,8 +143,7 @@ def apply_organization(rel_path: str) -> str:
         new_rel = f"{category}/{current_full.name}"
         new_full = settings.vault_dir / new_rel
 
-        new_full.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(current_full), str(new_full))
+        _move_without_overwrite(current_full, new_full)
 
         conn.execute(
             "UPDATE files SET path = ?, organized_at = ? WHERE path = ?",
@@ -159,8 +173,7 @@ def revert_organization(rel_path: str) -> str:
         original_full = settings.vault_dir / original_rel
         category_dir = current_full.parent
 
-        original_full.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(current_full), str(original_full))
+        _move_without_overwrite(current_full, original_full)
 
         if category_dir != settings.vault_dir and not any(category_dir.iterdir()):
             category_dir.rmdir()

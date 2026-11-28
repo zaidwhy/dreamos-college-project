@@ -1,7 +1,7 @@
 // Builds docs/deck/DreamOS-Final-Monitoring.pptx: an immersive, plain-language deck for the
 // final project monitoring (14 Oct 2026, internal and external examiners).
 // Run from the repo root:  NODE_PATH="$(npm root -g)" node docs/deck/build_deck_final.js
-// Numbers come from backend/data/bench/results.json, the same source as the blackbook report.
+// Numbers come from docs/benchmarks/, the same source as the blackbook report.
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const fs = require("fs");
@@ -351,9 +351,9 @@ async function main() {
 
   // 13. PRIVACY -----------------------------------------------------------
   {
-    const s = slide(pres, bgMain, "Key idea 4 - Privacy you can check", "Nothing leaves this computer");
+    const s = slide(pres, bgMain, "Key idea 4 - Privacy you can check", "Where does DreamOS send model requests?");
     s.addImage({ data: ic.lock, x: 0.8, y: 2.0, w: 1.1, h: 1.1 });
-    s.addText("The app tells you where it sends requests. Right now the answer is: only to this computer.", { x: 2.2, y: 2.05, w: 10.4, h: 0.9, fontFace: HEAD, fontSize: 22, color: C.text, margin: 0 });
+    s.addText("The Privacy tab shows the configured model address. In the demo, model requests go to this computer.", { x: 2.2, y: 2.05, w: 10.4, h: 0.9, fontFace: HEAD, fontSize: 22, color: C.text, margin: 0 });
     glass(s, 0.8, 3.5, 5.8, 2.9, C.teal);
     s.addText("Inside the app", { x: 1.1, y: 3.7, w: 5, h: 0.4, fontFace: HEAD, fontSize: 18, bold: true, color: C.teal, margin: 0 });
     bullets(s, ["A Privacy tab lists every service DreamOS talks to", "It marks each one as “this computer only” or “another computer”", "If someone points it at a remote model, the warning turns red"], 1.1, 4.2, 5.3, 2.0, 15);
@@ -522,7 +522,7 @@ async function main() {
     const s = slide(pres, bgWarm, "Part 5 - Honest limits", "Where DreamOS is weaker");
     const items = [
       ["One-word questions", "“meeting notes” can rank a file that only mentions a meeting above the real notes. We show such results as guesses, and never open a guess."],
-      ["Borderline wording", "A 3-billion-parameter model sometimes misreads the intent of a sentence. Measured on new phrasings: 88% correct."],
+      ["Borderline wording", "A 3-billion-parameter model sometimes misreads the intent of a sentence. In the recorded rehearsal, 23 of 26 new phrasings were routed correctly."],
       ["Very large folders", "Comparing every file with every other uses memory that grows with the square of the file count (about 200 MB at 5,000 files). Fine for thousands; tens of thousands would need an approximate method."],
       ["One computer, Windows only", "Not designed for several users, phones, or syncing between machines."],
     ];

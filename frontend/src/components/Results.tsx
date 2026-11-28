@@ -70,20 +70,24 @@ export function SearchResults({ response }: { response: ChatResponse }) {
 export function OrganizeResults({ response }: { response: ChatResponse }) {
   const [statuses, setStatuses] = useState<Record<string, "pending" | "applied" | "reverted">>({});
 
+  const [moveError, setMoveError] = useState("");
   if (response.organize_suggestions.length === 0) return null;
 
   async function handleApply(s: OrganizeSuggestion) {
+    setMoveError("");
     await applyOrganization(s.path);
     setStatuses((prev) => ({ ...prev, [s.path]: "applied" }));
   }
 
   async function handleRevert(s: OrganizeSuggestion) {
+    setMoveError("");
     await revertOrganization(`${s.category}/${s.name}`);
     setStatuses((prev) => ({ ...prev, [s.path]: "reverted" }));
   }
 
   return (
     <div className="card-grid">
+      {moveError && <div role="alert">{moveError}</div>}
       {response.organize_suggestions.map((s) => {
         const status = statuses[s.path] ?? "pending";
         return (
@@ -101,14 +105,14 @@ export function OrganizeResults({ response }: { response: ChatResponse }) {
             <div className="card-reasoning">{s.reasoning}</div>
             <div className="card-actions">
               {status === "pending" && (
-                <button className="btn-small" onClick={() => handleApply(s)}>
+                <button className="btn-small" onClick={() => handleApply(s).catch((err) => setMoveError(errorText(err)))}>
                   Apply
                 </button>
               )}
               {status === "applied" && (
                 <>
                   <span className="status-ok">Moved to {s.category}/</span>
-                  <button className="btn-small btn-ghost" onClick={() => handleRevert(s)}>
+                  <button className="btn-small btn-ghost" onClick={() => handleRevert(s).catch((err) => setMoveError(errorText(err)))}>
                     Undo
                   </button>
                 </>

@@ -17,6 +17,14 @@ Syed (2305139), Om Vyas (2305170), Krushna Kadam (2305165). The proposal's idea:
 systems organize files by folders; DreamOS organizes information by meaning, so you describe what
 you need and it works out the intent.
 
+### Team contributions
+
+The final report records Zaid Ali Syed's work on system design, implementation, benchmarks, and technical writing. Om Vyas developed test cases and checked results against expected answers. Krushna Kadam structured and formatted the report, prepared the slides, and reviewed the final deliverables. All three took part in design discussions, demo rehearsal, and review.
+
+See [Appendix D of the final report](docs/blackbook/DreamOS-Final-Year-Project-Report.pdf), [slide 28 of the final presentation](docs/deck/DreamOS-Final-Monitoring.pdf), and the [demo script](docs/DEMO-SCRIPT.md).
+
+## Run DreamOS
+
 It is for someone with a messy folder of mixed documents who remembers what a file was about, not
 what it was called. You need Windows, Python 3.12, Node, and [Ollama](https://ollama.com) with
 `nomic-embed-text` and `llama3.2`.
@@ -25,12 +33,17 @@ what it was called. You need Windows, Python 3.12, Node, and [Ollama](https://ol
 run-dreamos.bat          # one click: starts Ollama and the backend, indexes the vault, opens the app
 ```
 
-Or by hand:
+For a fresh Windows checkout, follow the [first-run instructions](docs/BUILD.md#first-run-on-windows). To run manually from the repository root in PowerShell, start the backend in one terminal and use a second terminal for the remaining commands.
 
 ```
-cd backend && ./.venv/Scripts/python.exe -m uvicorn app.main:app --port 8420
-curl -X POST http://localhost:8420/index          # index the demo vault (first run)
-cd frontend && npm run tauri dev                  # the desktop app
+# Terminal 1
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8420
+
+# Terminal 2
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8420/index
+cd frontend
+npm.cmd run tauri dev
 ```
 
 Then type "find my resume", "organize my unsorted files", or "find my invoices" followed by

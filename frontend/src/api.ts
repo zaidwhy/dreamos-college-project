@@ -112,10 +112,16 @@ const deleteJson = <T>(path: string) => request<T>("DELETE", path);
 // "open it" still resolve after the app is restarted.
 const SESSION_KEY = "dreamos-session-id";
 
+let activeSessionId: string | undefined;
+
 export function getSessionId(): string {
+  if (activeSessionId) return activeSessionId;
   try {
     const existing = localStorage.getItem(SESSION_KEY);
-    if (existing) return existing;
+    if (existing) {
+      activeSessionId = existing;
+      return existing;
+    }
   } catch {
     // storage unavailable: fall through to a per-load id
   }
@@ -124,6 +130,7 @@ export function getSessionId(): string {
 
 function newSessionId(): string {
   const id = crypto.randomUUID();
+  activeSessionId = id;
   try {
     localStorage.setItem(SESSION_KEY, id);
   } catch {
