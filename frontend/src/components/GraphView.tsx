@@ -22,13 +22,22 @@ type LabelPlacement = { dx: number; dy: number; anchor: "start" | "end" | "middl
 type LayoutNode = GraphNode & SimulationNodeDatum & { label?: LabelPlacement };
 type LayoutLink = SimulationLinkDatum<LayoutNode> & Pick<GraphEdge, "kind" | "weight">;
 
-const PALETTE = ["#7c9eff", "#6fd08c", "#f0b86e", "#d97ad0", "#5fd0d0", "#e08585", "#b0a0ff"];
-const UNCATEGORIZED = "#5a6274";
+const CATEGORY_COLORS = new Map<string, string>([
+  ["code", "#245795"],
+  ["invoices", "#3b6737"],
+  ["meeting_notes", "#835700"],
+  ["misc", "#913574"],
+  ["personal", "#006963"],
+  ["project_docs", "#9c402f"],
+  ["resumes", "#634799"],
+]);
+const PALETTE = [...CATEGORY_COLORS.values()];
+const UNCATEGORIZED = "#535b60";
 
 const EDGE_STYLE: Record<GraphEdge["kind"], { color: string; label: string; dash?: string }> = {
-  similar: { color: "#7c9eff", label: "similar content" },
-  references: { color: "#f0b86e", label: "names another file" },
-  shared_tag: { color: "#6fd08c", label: "shared tags", dash: "4 3" },
+  similar: { color: "#335d86", label: "similar content" },
+  references: { color: "#7c521c", label: "names another file" },
+  shared_tag: { color: "#326b55", label: "shared tags", dash: "4 3" },
 };
 
 function nodeRadius(node: GraphNode): number {
@@ -145,7 +154,7 @@ export function GraphView() {
 
   const colors = useMemo(() => {
     const categories = [...new Set((graph?.nodes ?? []).map((n) => n.category).filter((c): c is string => !!c))].sort();
-    return new Map(categories.map((c, i) => [c, PALETTE[i % PALETTE.length]]));
+    return new Map(categories.map((c, i) => [c, CATEGORY_COLORS.get(c) ?? PALETTE[i % PALETTE.length]]));
   }, [graph]);
 
   const colorOf = (node: GraphNode) => (node.category ? colors.get(node.category) ?? UNCATEGORIZED : UNCATEGORIZED);
@@ -245,7 +254,7 @@ export function GraphView() {
               <circle
                 r={nodeRadius(n)}
                 fill={colorOf(n)}
-                stroke={selectedId === n.id ? "#ffffff" : "#0f1115"}
+                stroke={selectedId === n.id ? "var(--text)" : "var(--canvas)"}
                 strokeWidth={selectedId === n.id ? 2.5 : 1.5}
               />
               <text
