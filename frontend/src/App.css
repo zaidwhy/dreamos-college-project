@@ -567,13 +567,11 @@ body,
   outline-offset: 2px;
 }
 
-/* Light theme overrides. The base stylesheet is the original dark theme. */
+/* Warm silver palette for light mode. */
 :root[data-theme="light"] {
   --bg: #c5c1b9;
   --card: #e1ddd4;
   --canvas: #d5d1c8;
-  --glass: linear-gradient(115deg, #e2dfd8ed, #d4d0c8ef 55%, #c9c6bfed);
-  --inset: inset 0 1px 0 #ffffffe0;
   --bg-elevated: #d4d0c7;
   --border: #827f79;
   --text: #22262e;
@@ -586,16 +584,6 @@ body,
   --graph-shared-tag: #326b55;
   --graph-outline: var(--canvas);
   --graph-selected-outline: var(--text);
-}
-
-:where([data-theme="light"]) .shell {
-  background: linear-gradient(118deg, var(--bg), #cfcbc2 65%, var(--bg));
-}
-
-:where([data-theme="light"]) .topbar {
-  background: var(--glass);
-  box-shadow: var(--inset);
-  backdrop-filter: blur(10px);
 }
 
 :where([data-theme="light"]) .brand {
@@ -616,18 +604,8 @@ body,
   border: 1px solid var(--accent);
 }
 
-:where([data-theme="light"]) .bubble-assistant {
-  border: 1px solid transparent;
-}
-
 :where([data-theme="light"]) .bubble-error {
   color: #742b32;
-}
-
-:where([data-theme="light"]) .card {
-  background: linear-gradient(120deg, #e8e4db, var(--card));
-  box-shadow: var(--inset);
-  border-radius: 3px;
 }
 
 :where([data-theme="light"]) .card-title {
@@ -655,12 +633,6 @@ body,
 
 :where([data-theme="light"]) .btn-small {
   border-radius: 3px;
-}
-
-:where([data-theme="light"]) .composer {
-  background: var(--glass);
-  box-shadow: var(--inset);
-  backdrop-filter: blur(10px);
 }
 
 :where([data-theme="light"]) .composer input {
@@ -710,19 +682,8 @@ body,
   background: #cbc8c0;
 }
 
-:where([data-theme="light"]) .graph-canvas {
-  background: var(--canvas);
-  border-radius: 3px;
-}
-
 :where([data-theme="light"]) .graph-label {
   stroke: var(--canvas);
-}
-
-:where([data-theme="light"]) .graph-side {
-  background: var(--card);
-  box-shadow: var(--inset);
-  border-radius: 3px;
 }
 
 :where([data-theme="light"]) .neighbour-kinds {
@@ -767,11 +728,6 @@ body,
   background: #253858;
 }
 
-:where([data-theme="light"]) .workspace-saved {
-  border-top-color: var(--accent);
-  box-shadow: inset 0 1px var(--accent);
-}
-
 :where([data-theme="light"]) .composer input::placeholder {
   color: var(--text-muted);
 }
@@ -788,4 +744,113 @@ body,
 :where([data-theme="light"]) :where(button, input, select):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* The shell supplies the reflected light. Only broad surfaces need backdrop blur. */
+:root {
+  --text-muted: #aeb8c9;
+  --glass-light: #5884c34d;
+  --glass-reflection: #99add515;
+  --glass-ambient: #4f528838;
+  --glass-face: #172131a6;
+  --glass-bar: #141b28a8;
+  --glass-field: #0b1019a6;
+  --glass-line: #b2c7e13b;
+  --glass-rim: #e6efff52;
+  --glass-shadow: #04060c40;
+  --glass-sheen: linear-gradient(146deg, #ffffff14, #ffffff03 32%, transparent 62%, #c8ddff0a);
+  --glass-lens: radial-gradient(ellipse at 30% 0%, #ffffff55, transparent 56%),
+    linear-gradient(150deg, #65718880, #29334670 56%, #8392ac55);
+}
+
+:root[data-theme="light"] {
+  --glass-light: #f5e7cbac;
+  --glass-reflection: #fffff052;
+  --glass-ambient: #859ca981;
+  --glass-face: #f4f0e654;
+  --glass-bar: #edeae25c;
+  --glass-field: #f9f7ee66;
+  --glass-line: #777a7c80;
+  --glass-rim: #ffffffca;
+  --glass-shadow: #4944371a;
+  --glass-sheen: linear-gradient(146deg, #ffffff52, #ffffff08 32%, transparent 62%, #fffdfa20);
+  --glass-lens: radial-gradient(ellipse at 30% 0%, #fffffff2, transparent 55%),
+    linear-gradient(150deg, #ffffffa6, #c4cbd366 60%, #f8f5eba6);
+}
+
+.shell {
+  background:
+    radial-gradient(ellipse at 86% 7%, var(--glass-light), transparent 49%),
+    linear-gradient(128deg, transparent 22%, var(--glass-reflection) 37%, transparent 46%),
+    radial-gradient(ellipse at 5% 96%, var(--glass-ambient), transparent 51%),
+    var(--bg);
+}
+
+.topbar, .composer, .bubble-assistant, .card, .graph-canvas, .graph-side {
+  background: var(--glass-sheen), var(--glass-face);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px var(--glass-rim), inset 1px 0 #ffffff0c,
+    0 4px 14px -7px var(--glass-shadow);
+}
+
+.topbar, .composer {
+  background-color: var(--glass-bar);
+  backdrop-filter: blur(14px);
+}
+
+.card, .graph-side, .bubble-assistant, .privacy-verdict {
+  backdrop-filter: blur(8px);
+}
+
+.card, .bubble, .graph-canvas, .graph-side, .privacy-verdict, .model-banner,
+.btn-small, .tab, .composer input, .composer button {
+  border-radius: 3px;
+}
+
+.graph-canvas {
+  /* A steadier tint behind the dots keeps category colors legible. */
+  background-color: color-mix(in srgb, var(--canvas, var(--bg-elevated)) 84%, transparent);
+}
+
+.privacy-verdict, .model-banner, .bubble-user, .pill, .btn-small,
+.tab-active, .composer button {
+  background-image: var(--glass-sheen);
+  box-shadow: inset 0 1px var(--glass-rim);
+}
+
+.privacy-ok { background-color: color-mix(in srgb, var(--ok) 17%, var(--glass-face)); }
+.privacy-warn { background-color: color-mix(in srgb, #b87858 22%, var(--glass-face)); }
+
+.card-path {
+  color: var(--text-muted);
+}
+
+.composer input {
+  background: var(--glass-field);
+  border-color: var(--glass-line);
+  box-shadow: inset 0 1px 3px var(--glass-shadow);
+}
+
+.composer input:focus { border-color: var(--accent); }
+
+.tab-active { box-shadow: inset 0 1px var(--glass-rim), inset 0 -2px var(--accent); }
+
+.theme-toggle {
+  border-radius: 50%;
+  color: var(--text);
+  border-color: var(--glass-line);
+  background: var(--glass-lens);
+  box-shadow: inset 0 1px var(--glass-rim), inset 0 -1px var(--glass-line),
+    0 2px 5px var(--glass-shadow);
+}
+
+.theme-toggle:hover { border-color: var(--accent); background: var(--glass-lens); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .shell { background: var(--bg); }
+  .topbar, .composer, .card, .graph-side, .graph-canvas, .bubble-assistant {
+    background: var(--bg-elevated);
+    backdrop-filter: none;
+  }
+  .privacy-verdict { backdrop-filter: none; }
 }
