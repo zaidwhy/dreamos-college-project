@@ -144,6 +144,7 @@ function App() {
             <button
               key={tab.id}
               className={`tab ${view === tab.id ? "tab-active" : ""}`}
+              aria-current={view === tab.id ? "page" : undefined}
               onClick={() => setView(tab.id)}
             >
               {tab.label}
@@ -240,6 +241,7 @@ function App() {
             <input
               value={message}
               onChange={(e) => setMessage(e.currentTarget.value)}
+              aria-label="Message to DreamOS"
               placeholder="Ask DreamOS to find, open, relate, or organize something..."
               disabled={loading}
             />

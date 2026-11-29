@@ -212,7 +212,7 @@ export function GraphView({ lightMode }: { lightMode: boolean }) {
         <svg
           className="graph-canvas"
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          role="img"
+          role="group"
           aria-label="Knowledge graph of related files"
           onClick={() => setSelectedId(null)}
         >
@@ -248,6 +248,18 @@ export function GraphView({ lightMode }: { lightMode: boolean }) {
             <g
               key={n.id}
               className="graph-node"
+              role="button"
+              tabIndex={0}
+              aria-label={n.name}
+              aria-pressed={selectedId === n.id}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedId(n.id);
+                } else if (event.key === "Escape") {
+                  setSelectedId(null);
+                }
+              }}
               transform={`translate(${n.x},${n.y})`}
               opacity={dimmed(n.id) ? 0.25 : 1}
               onClick={(e) => {

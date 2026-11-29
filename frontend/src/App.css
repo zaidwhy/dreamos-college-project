@@ -14,6 +14,10 @@
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
+button, input, select {
+  font-family: inherit;
+}
+
 html,
 body,
 #root {
@@ -129,7 +133,7 @@ body,
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 12px;
   margin-top: 12px;
 }
@@ -146,7 +150,7 @@ body,
 
 .card-title {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -157,7 +161,7 @@ body,
 }
 
 .pill {
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-dim);
@@ -170,7 +174,7 @@ body,
 }
 
 .card-snippet {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -181,13 +185,15 @@ body,
 }
 
 .card-path {
-  font-size: 11px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
   color: #5a6274;
   font-family: Consolas, monospace;
 }
 
 .card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
@@ -204,6 +210,7 @@ body,
 }
 
 .btn-small {
+  min-height: 32px;
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 6px;
@@ -214,6 +221,7 @@ body,
 }
 
 .btn-small:hover {
+  color: var(--text);
   background: var(--accent-dim);
 }
 
@@ -231,6 +239,7 @@ body,
 }
 
 .composer input {
+  min-width: 0;
   flex: 1;
   padding: 12px 14px;
   border-radius: 8px;
@@ -304,7 +313,7 @@ body,
   align-items: center;
   gap: 10px;
   margin: 14px 0 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -378,6 +387,7 @@ body,
 
 .graph-legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
 }
 
@@ -405,6 +415,11 @@ body,
 
 .graph-node {
   cursor: pointer;
+}
+
+.graph-node:focus-visible circle {
+  stroke: var(--text);
+  stroke-width: 3;
 }
 
 .graph-label {
@@ -451,7 +466,7 @@ body,
 }
 
 .neighbour-kinds {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -484,9 +499,25 @@ body,
 }
 
 @media (max-width: 900px) {
+  .topbar, .topbar-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .index-status { overflow-wrap: anywhere; }
+
   .graph-body {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 680px) {
+  .topbar { padding: 10px 12px; }
+  .tabs { flex-basis: 100%; flex-wrap: wrap; }
+  .tab { padding: 7px 10px; }
+  .view-scroll, .chat-scroll { padding: 14px 12px; }
+  .composer { flex-wrap: wrap; padding: 12px; }
+  .composer input { flex-basis: 100%; }
 }
 
 /* ---------- privacy ---------- */
@@ -609,12 +640,10 @@ body,
 }
 
 :where([data-theme="light"]) .card-title {
-  font-size: 15px;
   letter-spacing: -0.015em;
 }
 
 :where([data-theme="light"]) .pill {
-  font-size: 12px;
   border-radius: 2px;
 }
 
@@ -622,12 +651,7 @@ body,
   background: #cbc8c0;
 }
 
-:where([data-theme="light"]) .card-snippet {
-  font-size: 14px;
-}
-
 :where([data-theme="light"]) .card-path {
-  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -652,10 +676,6 @@ body,
 :where([data-theme="light"]) .tab-active {
   border-color: var(--accent);
   box-shadow: inset 0 -2px var(--accent);
-}
-
-:where([data-theme="light"]) .section-label {
-  font-size: 12px;
 }
 
 :where([data-theme="light"]) .pill-kind-cluster {
@@ -684,10 +704,6 @@ body,
 
 :where([data-theme="light"]) .graph-label {
   stroke: var(--canvas);
-}
-
-:where([data-theme="light"]) .neighbour-kinds {
-  font-size: 12px;
 }
 
 :where([data-theme="light"]) .privacy-verdict {
