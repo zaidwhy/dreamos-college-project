@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { openPath } from "@tauri-apps/plugin-opener";
 import "./App.css";
 import { checkHealth, runIndex, sendChatMessage, startNewSession, type ChatResponse, type HealthStatus } from "./api";
@@ -35,16 +36,22 @@ function App() {
   });
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = lightMode ? "light" : "dark";
+    const theme = lightMode ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage can be disabled. The preference still applies to this window.
+    }
   }, [lightMode]);
 
   function toggleTheme() {
-    const next = !lightMode;
-    setLightMode(next);
-    try {
-      localStorage.setItem(THEME_KEY, next ? "light" : "dark");
-    } catch {
-      // Storage can be disabled. The preference still applies to this window.
+    const switchMode = () => setLightMode(current => !current);
+    // Capture both painted themes so even gradients and SVG colors fade together.
+    if (document.startViewTransition && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.startViewTransition(() => flushSync(switchMode));
+    } else {
+      switchMode();
     }
   }
 

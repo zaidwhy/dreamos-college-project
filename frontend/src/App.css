@@ -749,31 +749,35 @@ body,
 /* The shell supplies the reflected light. Only broad surfaces need backdrop blur. */
 :root {
   --text-muted: #aeb8c9;
-  --glass-light: #5884c34d;
-  --glass-reflection: #99add515;
-  --glass-ambient: #4f528838;
-  --glass-face: #172131a6;
-  --glass-bar: #141b28a8;
+  --glass-light: #537ab7a1;
+  --glass-reflection: #adc9f034;
+  --glass-ambient: #514a8a72;
+  --glass-face: #131c2b80;
+  --glass-bar: #1018278a;
   --glass-field: #0b1019a6;
-  --glass-line: #b2c7e13b;
-  --glass-rim: #e6efff52;
-  --glass-shadow: #04060c40;
-  --glass-sheen: linear-gradient(146deg, #ffffff14, #ffffff03 32%, transparent 62%, #c8ddff0a);
+  --glass-line: #abc3e461;
+  --glass-rim: #ecf6ff9e;
+  --glass-shadow: #01050e8a;
+  --glass-bevel: #060c1991;
+  --glass-sheen: linear-gradient(145deg, #eff7ff26, #d6e8ff0d 34%, transparent 35%, transparent 70%, #b9cfff14);
+  --control-sheen: linear-gradient(160deg, #eaf3ff24, transparent 54%, #afc6ff0d);
   --glass-lens: radial-gradient(ellipse at 30% 0%, #ffffff55, transparent 56%),
     linear-gradient(150deg, #65718880, #29334670 56%, #8392ac55);
 }
 
 :root[data-theme="light"] {
-  --glass-light: #f5e7cbac;
-  --glass-reflection: #fffff052;
-  --glass-ambient: #859ca981;
-  --glass-face: #f4f0e654;
-  --glass-bar: #edeae25c;
+  --glass-light: #fff1ceeb;
+  --glass-reflection: #fffcf296;
+  --glass-ambient: #7997a8d6;
+  --glass-face: #fffdf529;
+  --glass-bar: #f6f4ee39;
   --glass-field: #f9f7ee66;
-  --glass-line: #777a7c80;
-  --glass-rim: #ffffffca;
-  --glass-shadow: #4944371a;
-  --glass-sheen: linear-gradient(146deg, #ffffff52, #ffffff08 32%, transparent 62%, #fffdfa20);
+  --glass-line: #535e6c68;
+  --glass-rim: #fffffff2;
+  --glass-shadow: #3e49524f;
+  --glass-bevel: #53617052;
+  --glass-sheen: linear-gradient(145deg, #ffffffad, #ffffff38 34%, #ffffff05 35%, transparent 69%, #ffffff47);
+  --control-sheen: linear-gradient(160deg, #ffffff3d, transparent 52%, #ffffff12);
   --glass-lens: radial-gradient(ellipse at 30% 0%, #fffffff2, transparent 55%),
     linear-gradient(150deg, #ffffffa6, #c4cbd366 60%, #f8f5eba6);
 }
@@ -781,7 +785,7 @@ body,
 .shell {
   background:
     radial-gradient(ellipse at 86% 7%, var(--glass-light), transparent 49%),
-    linear-gradient(128deg, transparent 22%, var(--glass-reflection) 37%, transparent 46%),
+    linear-gradient(125deg, transparent 17%, var(--glass-reflection) 34%, transparent 35.5%, transparent 58%, var(--glass-reflection) 80%, transparent 87%),
     radial-gradient(ellipse at 5% 96%, var(--glass-ambient), transparent 51%),
     var(--bg);
 }
@@ -789,17 +793,17 @@ body,
 .topbar, .composer, .bubble-assistant, .card, .graph-canvas, .graph-side {
   background: var(--glass-sheen), var(--glass-face);
   border-color: var(--glass-line);
-  box-shadow: inset 0 1px var(--glass-rim), inset 1px 0 #ffffff0c,
-    0 4px 14px -7px var(--glass-shadow);
+  box-shadow: inset 1px 1px 0 var(--glass-rim), inset -1px -1px 0 var(--glass-bevel),
+    0 2px 4px -2px var(--glass-shadow), 0 9px 22px -10px var(--glass-shadow);
 }
 
 .topbar, .composer {
   background-color: var(--glass-bar);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(1.18);
 }
 
 .card, .graph-side, .bubble-assistant, .privacy-verdict {
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px) saturate(1.12);
 }
 
 .card, .bubble, .graph-canvas, .graph-side, .privacy-verdict, .model-banner,
@@ -808,13 +812,14 @@ body,
 }
 
 .graph-canvas {
-  /* A steadier tint behind the dots keeps category colors legible. */
+  /* Keep the stronger panel reflection away from file labels and dots. */
+  background-image: var(--control-sheen);
   background-color: color-mix(in srgb, var(--canvas, var(--bg-elevated)) 84%, transparent);
 }
 
 .privacy-verdict, .model-banner, .bubble-user, .pill, .btn-small,
 .tab-active, .composer button {
-  background-image: var(--glass-sheen);
+  background-image: var(--control-sheen);
   box-shadow: inset 0 1px var(--glass-rim);
 }
 
@@ -845,6 +850,26 @@ body,
 }
 
 .theme-toggle:hover { border-color: var(--accent); background: var(--glass-lens); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-small, .tab, .composer button, .composer input, .link-button {
+    transition: background-color 160ms ease-out, color 160ms ease-out,
+      border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  .theme-toggle svg {
+    transition: transform 200ms cubic-bezier(.2, .65, .3, 1);
+  }
+
+  .theme-toggle:hover svg { transform: rotate(-12deg); }
+  .theme-toggle:active svg { transform: scale(.9); }
+
+  ::view-transition-group(root) { animation-duration: 240ms; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 240ms;
+    animation-timing-function: ease-in-out;
+  }
+}
 
 @media (prefers-reduced-transparency: reduce) {
   .shell { background: var(--bg); }
