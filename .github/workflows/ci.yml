@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r backend/requirements.txt
+      - run: pip install -r backend/requirements.txt -c backend/requirements-frozen.txt
       - run: python docs/check_deliverables.py
       - run: pytest backend/tests -q
         env:
