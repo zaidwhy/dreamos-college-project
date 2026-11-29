@@ -22,7 +22,7 @@ type LabelPlacement = { dx: number; dy: number; anchor: "start" | "end" | "middl
 type LayoutNode = GraphNode & SimulationNodeDatum & { label?: LabelPlacement };
 type LayoutLink = SimulationLinkDatum<LayoutNode> & Pick<GraphEdge, "kind" | "weight">;
 
-const CATEGORY_COLORS = new Map<string, string>([
+const LIGHT_CATEGORY_COLORS = new Map<string, string>([
   ["code", "#245795"],
   ["invoices", "#3b6737"],
   ["meeting_notes", "#835700"],
@@ -31,13 +31,13 @@ const CATEGORY_COLORS = new Map<string, string>([
   ["project_docs", "#9c402f"],
   ["resumes", "#634799"],
 ]);
-const PALETTE = [...CATEGORY_COLORS.values()];
-const UNCATEGORIZED = "#535b60";
+const LIGHT_PALETTE = [...LIGHT_CATEGORY_COLORS.values()];
+const DARK_PALETTE = ["#7c9eff", "#6fd08c", "#f0b86e", "#d97ad0", "#5fd0d0", "#e08585", "#b0a0ff"];
 
 const EDGE_STYLE: Record<GraphEdge["kind"], { color: string; label: string; dash?: string }> = {
-  similar: { color: "#335d86", label: "similar content" },
-  references: { color: "#7c521c", label: "names another file" },
-  shared_tag: { color: "#326b55", label: "shared tags", dash: "4 3" },
+  similar: { color: "var(--graph-similar, #7c9eff)", label: "similar content" },
+  references: { color: "var(--graph-reference, #f0b86e)", label: "names another file" },
+  shared_tag: { color: "var(--graph-shared-tag, #6fd08c)", label: "shared tags", dash: "4 3" },
 };
 
 function nodeRadius(node: GraphNode): number {
@@ -119,7 +119,8 @@ function arrowEnd(from: LayoutNode, to: LayoutNode): { x: number; y: number } {
   return { x: (to.x ?? 0) - (dx / length) * inset, y: (to.y ?? 0) - (dy / length) * inset };
 }
 
-export function GraphView() {
+export function GraphView({ lightMode }: { lightMode: boolean }) {
+  const uncategorized = lightMode ? "#535b60" : "#5a6274";
   const [graph, setGraph] = useState<Graph | null>(null);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -154,10 +155,14 @@ export function GraphView() {
 
   const colors = useMemo(() => {
     const categories = [...new Set((graph?.nodes ?? []).map((n) => n.category).filter((c): c is string => !!c))].sort();
-    return new Map(categories.map((c, i) => [c, CATEGORY_COLORS.get(c) ?? PALETTE[i % PALETTE.length]]));
-  }, [graph]);
+    const palette = lightMode ? LIGHT_PALETTE : DARK_PALETTE;
+    return new Map(categories.map((category, index) => {
+      const color = palette[index % palette.length];
+      return [category, lightMode ? LIGHT_CATEGORY_COLORS.get(category) ?? color : color];
+    }));
+  }, [graph, lightMode]);
 
-  const colorOf = (node: GraphNode) => (node.category ? colors.get(node.category) ?? UNCATEGORIZED : UNCATEGORIZED);
+  const colorOf = (node: GraphNode) => (node.category ? colors.get(node.category) ?? uncategorized : uncategorized);
 
   const nodeById = useMemo(() => new Map((layout?.nodes ?? []).map((n) => [n.id, n])), [layout]);
 
@@ -254,7 +259,7 @@ export function GraphView() {
               <circle
                 r={nodeRadius(n)}
                 fill={colorOf(n)}
-                stroke={selectedId === n.id ? "var(--text)" : "var(--canvas)"}
+                stroke={selectedId === n.id ? "var(--graph-selected-outline, #ffffff)" : "var(--graph-outline, #0f1115)"}
                 strokeWidth={selectedId === n.id ? 2.5 : 1.5}
               />
               <text
@@ -308,7 +313,7 @@ export function GraphView() {
                   </li>
                 ))}
                 <li>
-                  <span className="swatch" style={{ background: UNCATEGORIZED }} />
+                  <span className="swatch" style={{ background: uncategorized }} />
                   not organized yet
                 </li>
               </ul>
