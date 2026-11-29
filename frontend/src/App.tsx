@@ -69,6 +69,7 @@ function App() {
         ? `Missing Ollama model${health.missingModels.length > 1 ? "s" : ""}: ${health.missingModels.join(", ")}. Run: ollama pull ${health.missingModels[0]}`
         : ""
     : "";
+  const [indexErrors, setIndexErrors] = useState<Record<string, string>>({});
   const [indexStatus, setIndexStatus] = useState<string>("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -118,9 +119,11 @@ function App() {
   }
 
   async function handleReindex() {
+    setIndexErrors({});
     setIndexStatus("Indexing...");
     try {
       const result = await runIndex();
+      setIndexErrors(result.errors);
       const graph = result.graph_edges === null ? "" : `, ${result.graph_edges} graph links`;
       const pruned = result.pruned && result.pruned.length > 0 ? `, removed ${result.pruned.length} deleted` : "";
       setIndexStatus(
@@ -176,9 +179,16 @@ function App() {
           <button className="btn-small" onClick={handleReindex}>
             Reindex vault
           </button>
-          {indexStatus && <span className="index-status">{indexStatus}</span>}
+          {indexStatus && <span className="index-status" role="status">{indexStatus}</span>}
         </div>
       </header>
+
+      {Object.keys(indexErrors).length > 0 && (
+        <details>
+          <summary>Files that could not be indexed ({Object.keys(indexErrors).length})</summary>
+          <ul>{Object.entries(indexErrors).map(([path, reason]) => <li key={path}><strong>{path}</strong> — {reason}</li>)}</ul>
+        </details>
+      )}
 
       {modelProblem && <div className="model-banner" role="alert">{modelProblem}</div>}
 

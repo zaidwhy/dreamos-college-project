@@ -13,7 +13,10 @@ $venvPython = Join-Path $backendDir ".venv\Scripts\python.exe"
 # until timeout even though the service is actually up and curl/127.0.0.1 reach it fine.
 $ollamaUrl = "http://127.0.0.1:11434/api/tags"
 $backendUrl = "http://127.0.0.1:8420"
-$requiredModels = @("nomic-embed-text", "llama3.2")
+$requiredModels = @(
+    $(if ($env:DREAMOS_EMBED_MODEL) { $env:DREAMOS_EMBED_MODEL } else { "nomic-embed-text" })
+    $(if ($env:DREAMOS_LLM_MODEL) { $env:DREAMOS_LLM_MODEL } else { "llama3.2" })
+)
 
 function Test-Url($url, $timeoutSec = 2) {
     try {
@@ -48,11 +51,13 @@ if (Test-Url $ollamaUrl) {
 }
 
 # 2. Required models (pull is a no-op if already present)
-$installed = (ollama list) -join "`n"
+$installed = @((Invoke-RestMethod -Uri $ollamaUrl -TimeoutSec 5).models | ForEach-Object { $_.name })
 foreach ($model in $requiredModels) {
-    if ($installed -notmatch [regex]::Escape($model)) {
+    $taggedModel = if (($model -split '/')[-1].Contains(':')) { $model } else { "${model}:latest" }
+    if ($installed -cnotcontains $model -and $installed -cnotcontains $taggedModel) {
         Write-Host "Pulling missing model $model (first run only, may take a while)..." -ForegroundColor Yellow
         ollama pull $model
+        if ($LASTEXITCODE -ne 0) { throw "Could not download required model $model (exit $LASTEXITCODE)." }
     }
 }
 

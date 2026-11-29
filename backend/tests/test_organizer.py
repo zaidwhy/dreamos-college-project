@@ -70,3 +70,26 @@ def test_apply_organization_without_suggestion_raises(isolated_env, fake_embed, 
 
     with pytest.raises(ValueError):
         apply_organization("a.txt")
+
+
+def test_collisions_preserve_both_files_on_apply_and_undo(isolated_env, fake_embed, fake_generate_json):
+    vault = _index_one(isolated_env, fake_embed, "a.txt", "first file")
+    fake_generate_json.append({"category": "misc"})
+    suggest_for_file("a.txt")
+    original = vault / "a.txt"
+    destination = vault / "misc" / "a.txt"
+    destination.parent.mkdir()
+    destination.write_text("second file", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="already exists"):
+        apply_organization("a.txt")
+    assert original.read_text() == "first file"
+    assert destination.read_text() == "second file"
+
+    destination.unlink()
+    moved = apply_organization("a.txt")
+    original.write_text("new occupant", encoding="utf-8")
+    with pytest.raises(ValueError, match="already exists"):
+        revert_organization(moved)
+    assert original.read_text() == "new occupant"
+    assert destination.read_text() == "first file"

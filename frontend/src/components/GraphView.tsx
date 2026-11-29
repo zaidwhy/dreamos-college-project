@@ -287,6 +287,13 @@ export function GraphView({ lightMode }: { lightMode: boolean }) {
         </svg>
 
         <aside className="graph-side">
+          <label>
+            Select a file
+            <select value={selectedId ?? ""} onChange={(event) => setSelectedId(event.target.value ? Number(event.target.value) : null)}>
+              <option value="">Choose a file</option>
+              {graph?.nodes.map((node) => <option key={node.id} value={node.id}>{node.path}</option>)}
+            </select>
+          </label>
           {selected ? (
             <>
               <div className="card-title">{selected.name}</div>
@@ -329,7 +336,7 @@ export function GraphView({ lightMode }: { lightMode: boolean }) {
                   not organized yet
                 </li>
               </ul>
-              <div className="status-muted">Click a file to see what it is connected to.</div>
+              <div className="status-muted">Select a file to see its connections.</div>
             </>
           )}
         </aside>

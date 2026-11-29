@@ -88,3 +88,13 @@ def test_missing_vault_folder_prunes_nothing(isolated_env, fake_embed, tmp_path)
     with connection() as conn:
         assert prune_missing(conn, tmp_path / "not-mounted") == []
         assert conn.execute("SELECT COUNT(*) AS n FROM files").fetchone()["n"] == 1
+
+
+def test_damaged_pdf_does_not_hide_later_files(isolated_env, fake_embed):
+    (isolated_env / "a.pdf").write_bytes(b"damaged PDF")
+    (isolated_env / "z.txt").write_text("searchable", encoding="utf-8")
+
+    result = index_vault(isolated_env)
+
+    assert "Could not read PDF" in result.errors["a.pdf"]
+    assert result.indexed == ["z.txt"]
