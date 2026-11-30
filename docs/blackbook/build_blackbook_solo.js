@@ -169,7 +169,7 @@ const cover = [
     rows: [
       coverRow([new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 },
         children: [new ImageRun({ type: "png", data: LOGO, transformation: { width: 260, height: Math.round(260 * 1093 / 1913) }, altText: { title: "MGM University logo", description: "MGM University logo", name: "mgm-logo.png" } })] })]),
-      coverRow([cp("A", { after: 0 }), cp("B.Tech Information Technology Honors with Research", { size: 28, after: 240 })]),
+      coverRow([cp("A", { after: 0 }), cp("B.Tech IT Honors with Research", { size: 28, after: 240 })]),
       coverRow([cp("PROJECT REPORT ON", { size: 28, after: 240 })]),
       coverRow([cp("“DreamOS: An AI-Native Semantic File Management System with Knowledge Graph, Context Memory and Intelligent Workspace Management”", { size: 28, after: 360 })]),
       coverRow([cp("Submitted by", { after: 160 })]),
@@ -187,7 +187,7 @@ const certificate = [
   para("Institute of Information and Communication Technology", { align: AlignmentType.CENTER, after: 0, bold: true }),
   para("MGM University, Chh. Sambhajinagar", { align: AlignmentType.CENTER, after: 400, bold: true }),
   para("CERTIFICATE", { align: AlignmentType.CENTER, after: 400, bold: true, size: 28 }),
-  para("This is to certify that Zaid Ali Syed (PRN 202350101131) of B.Tech Information Technology Honors with Research, has successfully completed project work on “DreamOS: An AI-Native Semantic File Management System” under the guidance of Dr. Minakshi R. Rajput, and submitted the same during the academic year 2026-2027 towards the partial fulfillment of the degree of B.Tech Information Technology Honors with Research from Institute of Information and Communication Technology, MGM University, Chh. Sambhajinagar.", { after: 600 }),
+  para("This is to certify that Zaid Ali Syed (PRN 202350101131) of B.Tech IT Honors with Research, has successfully completed project work on “DreamOS: An AI-Native Semantic File Management System” under the guidance of Dr. Minakshi R. Rajput, and submitted the same during the academic year 2026-2027 towards the partial fulfillment of the degree of B.Tech IT Honors with Research from Institute of Information and Communication Technology, MGM University, Chh. Sambhajinagar.", { after: 600 }),
   new Table({
     width: { size: 9026, type: WidthType.DXA }, columnWidths: [4513, 4513],
     borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none },
