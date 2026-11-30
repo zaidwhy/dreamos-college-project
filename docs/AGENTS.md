@@ -10,6 +10,8 @@ DreamOS is a three-person final-year project. This contribution pass covers docu
 | Report and slide checks | Codex for Krushna | 49 report pages, 34 caption references and 30 slides checked. Figure J.1 belongs on printed page 39. See the monitoring checklist. |
 | Application changes | Codex for Krushna | Windows collision and damaged-PDF checks used a temporary vault, real SQLite and stubbed model/vector services. Model matching and chat session rotation passed isolated checks. Keyboard interaction, the full backend suite and the frontend build await a configured environment. |
 
+| UI screenshots | Codex for Krushna | README now displays current chat, graph, and workspace screenshots in light and dark themes. Browser captures use sample data. |
+
 ## Decisions
 
 2026-11-28. Preserve the submitted report and slide exports as historical deliverables. Record review findings separately. Credit earlier work using Appendix D and new work using the contribution branch.
