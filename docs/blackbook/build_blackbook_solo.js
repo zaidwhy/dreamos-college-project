@@ -72,8 +72,10 @@ function bullet(text) {
 }
 
 function code(text) {
-  return text.split("\n").map((line) => new Paragraph({
-    spacing: { line: 240, after: 0 },
+  const lines = text.split("\n");
+  return lines.map((line, i) => new Paragraph({
+    keepNext: i < lines.length - 1, keepLines: true,
+    spacing: { line: 240, before: i === 0 ? 40 : 0, after: i === lines.length - 1 ? 200 : 0 },
     shading: { type: ShadingType.CLEAR, fill: "F2F2F2" },
     children: [new TextRun({ text: line || " ", font: "Courier New", size: 20 })],
   }));
@@ -89,7 +91,12 @@ const caption = (text) => new Paragraph({
 function figure(file, width, label, title, description, dir = DIAG) {
   REG.figures.push({ label, title });
   const data = fs.readFileSync(path.join(dir, file));
-  const height = Math.round(width * (data.readUInt32BE(20) / data.readUInt32BE(16)));
+  const nativeW = data.readUInt32BE(16);
+  const aspect = data.readUInt32BE(20) / nativeW;
+  // Fill the text block (about 600 px) so diagram labels stay readable in print; cap the height so a
+  // figure never pushes its caption to the next page, and never enlarge past ~200 dpi of the source.
+  width = Math.round(Math.min(file.startsWith("ui-") ? 380 : 600, 420 / aspect, nativeW * 0.48, Math.max(width, 560)));
+  const height = Math.round(width * aspect);
   return [
     new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 60 },
       children: [new ImageRun({ type: "png", data, transformation: { width, height }, altText: { title: `${label} ${title}`, description: title, name: file } })] }),
@@ -102,7 +109,12 @@ const border = { style: BorderStyle.SINGLE, size: 4, color: "808080" };
 const borders = { top: border, bottom: border, left: border, right: border };
 
 function table(widths, header, rows, opts = {}) {
-  const { leftCols = [], keep = true, size = BODY } = opts;
+  const { leftCols = [], size = BODY } = opts;
+  // Up to 8 rows stay on one page. A longer table may split (header row repeats): caption, header
+  // and first two rows stay together, and so do the last two rows.
+  const keep = opts.keep !== false;
+  const keepAll = rows.length <= 8;
+  const keepRow = (ri) => keep && ri < rows.length - 1 && (keepAll || ri < 2 || ri >= rows.length - 2);
   const total = widths.reduce((a, b) => a + b, 0);
   const cell = (text, w, isHead, ci, keepNext = false) => new TableCell({
     borders, width: { size: w, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
@@ -120,7 +132,7 @@ function table(widths, header, rows, opts = {}) {
     columnWidths: widths,
     rows: [
       new TableRow({ tableHeader: true, cantSplit: true, children: header.map((t, i) => cell(t, widths[i], true, i, keep)) }),
-      ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((t, i) => cell(t, widths[i], false, i, keep && ri < rows.length - 1)) })),
+      ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: r.map((t, i) => cell(t, widths[i], false, i, keepRow(ri))) })),
     ],
   });
 }
@@ -743,7 +755,7 @@ const bodyChildren = [
   ...ch1, ...ch2, ...ch3, ...ch4,
   ...ch5, ...ch6, ...ch7, ...ch8,
   ...refs, ...appendices,
-];
+].flatMap((el) => (el instanceof Table ? [el, spacer(160)] : [el])); // gap after every table
 
 const doc = new Document({
   creator: "Zaid Ali Syed",
