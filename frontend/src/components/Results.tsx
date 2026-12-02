@@ -70,24 +70,31 @@ export function SearchResults({ response }: { response: ChatResponse }) {
 export function OrganizeResults({ response }: { response: ChatResponse }) {
   const [statuses, setStatuses] = useState<Record<string, "pending" | "applied" | "reverted">>({});
 
-  const [moveError, setMoveError] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [destinations, setDestinations] = useState<Record<string, string>>({});
   if (response.organize_suggestions.length === 0) return null;
 
-  async function handleApply(s: OrganizeSuggestion) {
-    setMoveError("");
-    await applyOrganization(s.path);
-    setStatuses((prev) => ({ ...prev, [s.path]: "applied" }));
-  }
-
-  async function handleRevert(s: OrganizeSuggestion) {
-    setMoveError("");
-    await revertOrganization(`${s.category}/${s.name}`);
-    setStatuses((prev) => ({ ...prev, [s.path]: "reverted" }));
+  async function moveFile(s: OrganizeSuggestion, undo: boolean) {
+    setBusy(prev => ({ ...prev, [s.path]: true }));
+    setErrors(prev => ({ ...prev, [s.path]: "" }));
+    try {
+      if (undo) {
+        await revertOrganization(destinations[s.path]);
+      } else {
+        const result = await applyOrganization(s.path);
+        setDestinations(prev => ({ ...prev, [s.path]: result.new_path }));
+      }
+      setStatuses(prev => ({ ...prev, [s.path]: undo ? "reverted" : "applied" }));
+    } catch (err) {
+      setErrors(prev => ({ ...prev, [s.path]: errorText(err) }));
+    } finally {
+      setBusy(prev => ({ ...prev, [s.path]: false }));
+    }
   }
 
   return (
     <div className="card-grid">
-      {moveError && <div role="alert">{moveError}</div>}
       {response.organize_suggestions.map((s) => {
         const status = statuses[s.path] ?? "pending";
         return (
@@ -105,18 +112,19 @@ export function OrganizeResults({ response }: { response: ChatResponse }) {
             <div className="card-reasoning">{s.reasoning}</div>
             <div className="card-actions">
               {status === "pending" && (
-                <button className="btn-small" onClick={() => handleApply(s).catch((err) => setMoveError(errorText(err)))}>
+                <button className="btn-small" disabled={busy[s.path]} onClick={() => moveFile(s, false)}>
                   Apply
                 </button>
               )}
               {status === "applied" && (
                 <>
                   <span className="status-ok">Moved to {s.category}/</span>
-                  <button className="btn-small btn-ghost" onClick={() => handleRevert(s).catch((err) => setMoveError(errorText(err)))}>
+                  <button className="btn-small btn-ghost" disabled={busy[s.path]} onClick={() => moveFile(s, true)}>
                     Undo
                   </button>
                 </>
               )}
+              {errors[s.path] && <span role="alert" className="bubble-error">{errors[s.path]}</span>}
               {status === "reverted" && <span className="status-muted">Reverted</span>}
             </div>
           </div>

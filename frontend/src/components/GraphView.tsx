@@ -22,13 +22,22 @@ type LabelPlacement = { dx: number; dy: number; anchor: "start" | "end" | "middl
 type LayoutNode = GraphNode & SimulationNodeDatum & { label?: LabelPlacement };
 type LayoutLink = SimulationLinkDatum<LayoutNode> & Pick<GraphEdge, "kind" | "weight">;
 
-const PALETTE = ["#7c9eff", "#6fd08c", "#f0b86e", "#d97ad0", "#5fd0d0", "#e08585", "#b0a0ff"];
-const UNCATEGORIZED = "#5a6274";
+const LIGHT_CATEGORY_COLORS = new Map<string, string>([
+  ["code", "#245795"],
+  ["invoices", "#3b6737"],
+  ["meeting_notes", "#835700"],
+  ["misc", "#913574"],
+  ["personal", "#006963"],
+  ["project_docs", "#9c402f"],
+  ["resumes", "#634799"],
+]);
+const LIGHT_PALETTE = [...LIGHT_CATEGORY_COLORS.values()];
+const DARK_PALETTE = ["#7c9eff", "#6fd08c", "#f0b86e", "#d97ad0", "#5fd0d0", "#e08585", "#b0a0ff"];
 
 const EDGE_STYLE: Record<GraphEdge["kind"], { color: string; label: string; dash?: string }> = {
-  similar: { color: "#7c9eff", label: "similar content" },
-  references: { color: "#f0b86e", label: "names another file" },
-  shared_tag: { color: "#6fd08c", label: "shared tags", dash: "4 3" },
+  similar: { color: "var(--graph-similar, #7c9eff)", label: "similar content" },
+  references: { color: "var(--graph-reference, #f0b86e)", label: "names another file" },
+  shared_tag: { color: "var(--graph-shared-tag, #6fd08c)", label: "shared tags", dash: "4 3" },
 };
 
 function nodeRadius(node: GraphNode): number {
@@ -110,7 +119,8 @@ function arrowEnd(from: LayoutNode, to: LayoutNode): { x: number; y: number } {
   return { x: (to.x ?? 0) - (dx / length) * inset, y: (to.y ?? 0) - (dy / length) * inset };
 }
 
-export function GraphView() {
+export function GraphView({ lightMode }: { lightMode: boolean }) {
+  const uncategorized = lightMode ? "#535b60" : "#5a6274";
   const [graph, setGraph] = useState<Graph | null>(null);
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -145,10 +155,14 @@ export function GraphView() {
 
   const colors = useMemo(() => {
     const categories = [...new Set((graph?.nodes ?? []).map((n) => n.category).filter((c): c is string => !!c))].sort();
-    return new Map(categories.map((c, i) => [c, PALETTE[i % PALETTE.length]]));
-  }, [graph]);
+    const palette = lightMode ? LIGHT_PALETTE : DARK_PALETTE;
+    return new Map(categories.map((category, index) => {
+      const color = palette[index % palette.length];
+      return [category, lightMode ? LIGHT_CATEGORY_COLORS.get(category) ?? color : color];
+    }));
+  }, [graph, lightMode]);
 
-  const colorOf = (node: GraphNode) => (node.category ? colors.get(node.category) ?? UNCATEGORIZED : UNCATEGORIZED);
+  const colorOf = (node: GraphNode) => (node.category ? colors.get(node.category) ?? uncategorized : uncategorized);
 
   const nodeById = useMemo(() => new Map((layout?.nodes ?? []).map((n) => [n.id, n])), [layout]);
 
@@ -198,7 +212,7 @@ export function GraphView() {
         <svg
           className="graph-canvas"
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          role="img"
+          role="group"
           aria-label="Knowledge graph of related files"
           onClick={() => setSelectedId(null)}
         >
@@ -234,6 +248,18 @@ export function GraphView() {
             <g
               key={n.id}
               className="graph-node"
+              role="button"
+              tabIndex={0}
+              aria-label={n.name}
+              aria-pressed={selectedId === n.id}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedId(n.id);
+                } else if (event.key === "Escape") {
+                  setSelectedId(null);
+                }
+              }}
               transform={`translate(${n.x},${n.y})`}
               opacity={dimmed(n.id) ? 0.25 : 1}
               onClick={(e) => {
@@ -245,7 +271,7 @@ export function GraphView() {
               <circle
                 r={nodeRadius(n)}
                 fill={colorOf(n)}
-                stroke={selectedId === n.id ? "#ffffff" : "#0f1115"}
+                stroke={selectedId === n.id ? "var(--graph-selected-outline, #ffffff)" : "var(--graph-outline, #0f1115)"}
                 strokeWidth={selectedId === n.id ? 2.5 : 1.5}
               />
               <text
@@ -306,7 +332,7 @@ export function GraphView() {
                   </li>
                 ))}
                 <li>
-                  <span className="swatch" style={{ background: UNCATEGORIZED }} />
+                  <span className="swatch" style={{ background: uncategorized }} />
                   not organized yet
                 </li>
               </ul>
