@@ -108,7 +108,7 @@ export function WorkspaceCard({
   }
 
   return (
-    <div className="card">
+    <div className="card workspace-saved">
       <div className="card-title">{workspace.name}</div>
       <div className="card-meta">
         <span className="pill pill-muted">

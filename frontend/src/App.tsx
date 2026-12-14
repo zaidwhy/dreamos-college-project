@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { openPath } from "@tauri-apps/plugin-opener";
 import "./App.css";
 import { checkHealth, runIndex, sendChatMessage, startNewSession, type ChatResponse, type HealthStatus } from "./api";
@@ -23,7 +24,37 @@ interface HistoryEntry {
   text?: string;
 }
 
+const THEME_KEY = "dreamos.theme";
+
 function App() {
+  const [lightMode, setLightMode] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === "light";
+    } catch {
+      return false;
+    }
+  });
+
+  useLayoutEffect(() => {
+    const theme = lightMode ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage can be disabled. The preference still applies to this window.
+    }
+  }, [lightMode]);
+
+  function toggleTheme() {
+    const switchMode = () => setLightMode(current => !current);
+    // Capture both painted themes so even gradients and SVG colors fade together.
+    if (document.startViewTransition && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.startViewTransition(() => flushSync(switchMode));
+    } else {
+      switchMode();
+    }
+  }
+
   const [view, setView] = useState<View>("chat");
   const [message, setMessage] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -116,6 +147,7 @@ function App() {
             <button
               key={tab.id}
               className={`tab ${view === tab.id ? "tab-active" : ""}`}
+              aria-current={view === tab.id ? "page" : undefined}
               onClick={() => setView(tab.id)}
             >
               {tab.label}
@@ -123,6 +155,25 @@ function App() {
           ))}
         </nav>
         <div className="topbar-actions">
+          <button
+            type="button"
+            className="btn-small theme-toggle"
+            aria-label="Light mode"
+            aria-pressed={lightMode}
+            title={lightMode ? "Switch to dark mode" : "Switch to light mode"}
+            onClick={toggleTheme}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {lightMode ? (
+                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                </>
+              )}
+            </svg>
+          </button>
           <span className={`health-dot ${backendUp ? "health-up" : "health-down"}`} />
           <span className="health-label">{backendUp === null ? "checking..." : backendUp ? "backend online" : "backend offline"}</span>
           <button className="btn-small" onClick={handleReindex}>
@@ -143,7 +194,7 @@ function App() {
 
       {view === "graph" && (
         <div className="view-scroll">
-          <GraphView />
+          <GraphView lightMode={lightMode} />
         </div>
       )}
 
@@ -200,6 +251,7 @@ function App() {
             <input
               value={message}
               onChange={(e) => setMessage(e.currentTarget.value)}
+              aria-label="Message to DreamOS"
               placeholder="Ask DreamOS to find, open, relate, or organize something..."
               disabled={loading}
             />

@@ -50,9 +50,17 @@ Then type "find my resume", "organize my unsorted files", or "find my invoices" 
 "open the second one". Installer build and demo-vault regeneration are in
 [`docs/BUILD.md`](docs/BUILD.md).
 
-![Chat tab](docs/screenshots/ui-chat.png)
-![Knowledge graph tab](docs/screenshots/ui-knowledge-graph.png)
-![Workspaces tab](docs/screenshots/ui-workspaces.png)
+### Dark mode
+
+![Chat tab in dark mode](docs/screenshots/ui-chat.png)
+![Knowledge graph in dark mode](docs/screenshots/ui-knowledge-graph.png)
+![Workspaces in dark mode](docs/screenshots/ui-workspaces.png)
+
+### Light mode
+
+![Chat tab in light mode](docs/screenshots/ui-chat-light.png)
+![Knowledge graph in light mode](docs/screenshots/ui-knowledge-graph-light.png)
+![Workspaces in light mode](docs/screenshots/ui-workspaces-light.png)
 
 ## What it does
 
