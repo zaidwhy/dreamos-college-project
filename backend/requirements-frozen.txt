@@ -14,7 +14,7 @@ click==8.5.0
 colorama==0.4.6
 durationpy==0.11
 fastapi==0.140.13
-filelock==4.2.1
+filelock==4.3.0
 flatbuffers==25.12.19
 frozenlist==1.8.0
 fsspec==2026.9.0
